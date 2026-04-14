@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEWS </title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        
+        :root {
+            --primary: #4361ee;
+            --primary-hover: #3a0ca3;
+            --bg: #f8f9fa;
+            --text-dark: #2b2d42;
+            --text-light: #8d99ae;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg);
+            color: var(--text-dark);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+        }
+
+        /* === HEADER & SEARCH (Interactive Focus Effects) === */
+        header {
+            background: linear-gradient(135deg, #4361ee 0%, #3a0ca3 100%);
+            padding: 40px 20px;
+            text-align: center;
+            color: white;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        h1 { margin: 0 0 20px 0; font-size: 2.5rem; letter-spacing: 1px; }
+
+        .search-container {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 15px 20px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-family: inherit;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            outline: none;
+        
+            transition: box-shadow 0.3s ease, transform 0.3s ease;
+        }
+
+    
+        input[type="text"]:focus {
+            box-shadow: 0 6px 12px rgba(67, 97, 238, 0.3);
+            transform: translateY(-2px);
+        }
+
+        button {
+            padding: 15px 30px;
+            background-color: #f72585; 
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(247, 37, 133, 0.3);
+        
+            transition: background-color 0.3s ease, transform 0.2s ease;
+        }
+
+        
+        button:hover { background-color: #b5179e; transform: translateY(-2px); }
+        button:active { transform: translateY(1px); }
+
+        
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .news-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 30px;
+        }
+
+       
+        .card {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+           
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+        }
+
+        .card-image-wrapper {
+            width: 100%;
+            height: 220px;
+            overflow: hidden; 
+        }
+
+        .card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            
+            transition: transform 0.5s ease;
+        }
+
+    
+        .card:hover img {
+            transform: scale(1.08);
+        }
+
+        .card-content {
+            padding: 25px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .source-tag {
+            color: var(--primary);
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            margin: 0 0 15px 0;
+            color: var(--text-dark);
+            line-height: 1.4;
+        }
+
+        .card-desc {
+            color: var(--text-light);
+            font-size: 0.95rem;
+            flex-grow: 1;
+            margin-bottom: 20px;
+        }
+
+    
+        .read-more {
+            display: inline-block;
+            text-decoration: none;
+            color: var(--primary);
+            font-weight: 600;
+            font-size: 0.95rem;
+            position: relative;
+            padding-bottom: 3px;
+        }
+
+    
+        .read-more::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 2px;
+            bottom: 0;
+            left: 0;
+            background-color: var(--primary);
+            transform: scaleX(0);
+            transform-origin: bottom right;
+            transition: transform 0.3s ease-out;
+        }
+
+        .read-more:hover::after {
+            transform: scaleX(1);
+            transform-origin: bottom left;
+        }
+
+        .error { text-align: center; color: #ef233c; font-weight: bold; background: #ffe5d9; padding: 15px; border-radius: 8px; }
+        .no-results { text-align: center; grid-column: 1 / -1; color: var(--text-light); font-size: 1.2rem; margin-top: 50px; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Latest News</h1>
+        <form class="search-container" action="/" method="GET">
+            <input type="text" name="q" placeholder="What's happening in the world?" value="{{ query if query else '' }}" autocomplete="off">
+            <button type="submit">Search</button>
+        </form>
+    </header>
+
+    <div class="container">
+        
+        {% if error %}
+            <div class="error">⚠️ {{ error }}</div>
+        {% endif %}
+
+        <div class="news-grid">
+            {% for article in articles %}
+                <div class="card">
+                    <div class="card-image-wrapper">
+                        {% if article.urlToImage %}
+                            <img src="{{ article.urlToImage }}" alt="News Image">
+                        {% else %}
+                            <img src="https://images.unsplash.com/photo-1504711434969-e33886168f5c?q=80&w=600&auto=format&fit=crop" alt="Placeholder News">
+                        {% endif %}
+                    </div>
+                    
+                    <div class="card-content">
+                        <div class="source-tag">{{ article.source.name }}</div>
+                        <h3 class="card-title">{{ article.title }}</h3>
+                        <p class="card-desc">{{ article.description[:120] ~ '...' if article.description else 'Click to read the full story on the publisher\'s website.' }}</p>
+                        
+                        <div>
+                            <a class="read-more" href="{{ article.url }}" target="_blank">Read Full Article →</a>
+                        </div>
+                    </div>
+                </div>
+            {% else %}
+                <div class="no-results">
+                    <p>No articles found. Try searching for a different topic!</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+</body>
+</html>
